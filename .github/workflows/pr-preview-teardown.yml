@@ -38,9 +38,9 @@ jobs:
         run: git clone --depth 1 -b "$HARBOR_REF" https://github.com/mehrancodes/laravel-harbor.git
       - name: Start Teardown
         env:
-          FORGE_TOKEN: ${{ secrets.HARBOR_V2_FORGE_TOKEN }}
-          FORGE_ORGANIZATION: ${{ vars.HARBOR_V2_FORGE_ORGANIZATION }}
-          FORGE_SERVER: ${{ secrets.HARBOR_V2_FORGE_SERVER }}
+          FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
+          FORGE_ORGANIZATION: ${{ vars.FORGE_ORGANIZATION }}
+          FORGE_SERVER: ${{ secrets.FORGE_SERVER }}
           # No FORGE_DOMAIN: on-forge.com mode
           FORGE_GIT_REPOSITORY: ${{ github.repository }}
           FORGE_GIT_BRANCH: ${{ github.head_ref }}
