@@ -17,20 +17,35 @@ jobs:
               !contains(github.event.pull_request.title, '[harbor]')
           )
       )
+    concurrency:
+      group: harbor-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     container:
-      image: kirschbaumdevelopment/laravel-test-runner:8.1
+      image: kirschbaumdevelopment/laravel-test-runner:8.3
     steps:
+      - name: Generate a token
+        id: generate-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.HARBOR_APP_ID }}
+          private-key: ${{ secrets.HARBOR_APP_PRIVATE_KEY }}
       - name: Install Harbor
-        run: git clone https://github.com/RobertBoes/laravel-harbor.git -b patch-1
+        run: composer global require mehrancodes/laravel-harbor:^2.2 --no-interaction
       - name: Start Teardown
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
+          FORGE_ORGANIZATION: ${{ vars.FORGE_ORGANIZATION }}
           FORGE_SERVER: ${{ secrets.FORGE_SERVER }}
+          # No FORGE_DOMAIN: on-forge.com mode
           FORGE_GIT_REPOSITORY: ${{ github.repository }}
           FORGE_GIT_BRANCH: ${{ github.head_ref }}
-          FORGE_DOMAIN: laravel-harbor.com
+          SUBDOMAIN_NAME: harbor-sample-pr-${{ github.event.number }}
+          FORGE_DB_NAME: pr-${{ github.event.number }}
+
+          FORGE_DEPLOY_KEY: true
+          FORGE_GIT_REPOSITORY_URL: "git@github.com:${{ github.repository }}.git"
+          FORGE_GIT_PROVIDER: custom
+          GIT_TOKEN: ${{ steps.generate-token.outputs.token }}
         run: |
-          cd laravel-harbor |
-          composer install |
-          php harbor teardown
+          "$(composer global config bin-dir --absolute)"/harbor teardown
