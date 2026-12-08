@@ -31,7 +31,7 @@ jobs:
           app-id: ${{ vars.HARBOR_APP_ID }}
           private-key: ${{ secrets.HARBOR_APP_PRIVATE_KEY }}
       - name: Install Harbor
-        run: git clone --depth 1 -b feat/on-forge-domains https://github.com/mehrancodes/laravel-harbor.git
+        run: composer global require mehrancodes/laravel-harbor:^2.1.2 --no-interaction
       - name: Start Teardown
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
@@ -48,6 +48,4 @@ jobs:
           FORGE_GIT_PROVIDER: custom
           GIT_TOKEN: ${{ steps.generate-token.outputs.token }}
         run: |
-          cd laravel-harbor
-          composer install --no-interaction --prefer-dist
-          php harbor teardown
+          "$(composer global config bin-dir --absolute)"/harbor teardown
