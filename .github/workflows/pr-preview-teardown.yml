@@ -2,10 +2,6 @@ name: pull-request-preview-teardown
 on:
   pull_request:
     types: [closed, edited]
-env:
-  # Needs Harbor with on-forge.com support (laravel-harbor PR #165).
-  # TODO: switch back to main once mehrancodes/laravel-harbor#165 (on-forge domains) is merged
-  HARBOR_REF: feat/on-forge-domains
 jobs:
   harbor-teardown:
     if: |
@@ -35,7 +31,7 @@ jobs:
           app-id: ${{ vars.HARBOR_APP_ID }}
           private-key: ${{ secrets.HARBOR_APP_PRIVATE_KEY }}
       - name: Install Harbor
-        run: git clone --depth 1 -b "$HARBOR_REF" https://github.com/mehrancodes/laravel-harbor.git
+        run: git clone --depth 1 https://github.com/mehrancodes/laravel-harbor.git
       - name: Start Teardown
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}

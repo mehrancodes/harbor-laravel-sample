@@ -2,10 +2,6 @@ name: preview-provision
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
-env:
-  # Needs Harbor with on-forge.com support (laravel-harbor PR #165).
-  # TODO: switch back to main once mehrancodes/laravel-harbor#165 (on-forge domains) is merged
-  HARBOR_REF: feat/on-forge-domains
 jobs:
   harbor-provision:
     if: |
@@ -40,7 +36,7 @@ jobs:
           app-id: ${{ vars.HARBOR_APP_ID }}
           private-key: ${{ secrets.HARBOR_APP_PRIVATE_KEY }}
       - name: Install Harbor
-        run: git clone --depth 1 -b "$HARBOR_REF" https://github.com/mehrancodes/laravel-harbor.git
+        run: git clone --depth 1 https://github.com/mehrancodes/laravel-harbor.git
       - name: Start Provisioning
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
