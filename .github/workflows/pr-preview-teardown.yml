@@ -31,7 +31,7 @@ jobs:
           app-id: ${{ vars.HARBOR_APP_ID }}
           private-key: ${{ secrets.HARBOR_APP_PRIVATE_KEY }}
       - name: Install Harbor
-        run: composer global require mehrancodes/laravel-harbor:^2.1.2 --no-interaction
+        run: composer global require mehrancodes/laravel-harbor:^2.2 --no-interaction
       - name: Start Teardown
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
