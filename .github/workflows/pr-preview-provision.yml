@@ -36,7 +36,8 @@ jobs:
           app-id: ${{ vars.HARBOR_APP_ID }}
           private-key: ${{ secrets.HARBOR_APP_PRIVATE_KEY }}
       - name: Install Harbor
-        run: composer global require mehrancodes/laravel-harbor:^2.2 --no-interaction
+        # Testing mehrancodes/laravel-harbor#174 before it is released.
+        run: composer global require mehrancodes/laravel-harbor:dev-feat/db-import-url --no-interaction
       - name: Start Provisioning
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
@@ -53,6 +54,10 @@ jobs:
           FORGE_DB_NAME: pr-${{ github.event.number }}
           GIT_COMMENT_ENABLED: true
           GIT_ISSUE_NUMBER: ${{ github.event.number }}
+
+          # mehrancodes/laravel-harbor#174: the server downloads the dump from an https URL and imports it on the first deploy.
+          # The query string stands in for a pre-signed link's signature, and Harbor's log should not show it.
+          FORGE_DB_IMPORT_SQL: "https://raw.githubusercontent.com/mehrancodes/harbor-laravel-sample/e49c4e06e15651f3b6a012d7419562228e6b6f7e/.harbor/dumps/probe.sql.gz?harbor-demo-signature=not-a-secret"
 
           # Recommended env after #163: FORGE_DEPLOY_KEY, API inferred from the github.com URL
           FORGE_DEPLOY_KEY: true
